@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -9,8 +10,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { deletePoll } from "@/app/lib/actions/poll-actions";
 import { createClient } from "@/lib/supabase/client";
+import { requireAdmin } from "@/lib/auth/admin-auth";
 
 interface Poll {
   id: string;
@@ -24,10 +27,29 @@ export default function AdminPage() {
   const [polls, setPolls] = useState<Poll[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleteLoading, setDeleteLoading] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [isAuthorized, setIsAuthorized] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
-    fetchAllPolls();
+    checkAdminAccess();
   }, []);
+
+  const checkAdminAccess = async () => {
+    try {
+      // ✅ Verify admin privileges before allowing access
+      await requireAdmin();
+      setIsAuthorized(true);
+      fetchAllPolls();
+    } catch (err) {
+      setError("Access denied: Admin privileges required");
+      setIsAuthorized(false);
+      // Redirect non-admin users after 3 seconds
+      setTimeout(() => {
+        router.push("/polls");
+      }, 3000);
+    }
+  };
 
   const fetchAllPolls = async () => {
     const supabase = createClient();
@@ -54,8 +76,34 @@ export default function AdminPage() {
     setDeleteLoading(null);
   };
 
+  // ✅ Show access denied message for unauthorized users
+  if (error) {
+    return (
+      <div className="p-6">
+        <Alert variant="destructive">
+          <AlertDescription>
+            {error}. Redirecting to polls page...
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
   if (loading) {
     return <div className="p-6">Loading all polls...</div>;
+  }
+
+  // ✅ Only show admin panel to authorized users
+  if (!isAuthorized) {
+    return (
+      <div className="p-6">
+        <Alert variant="destructive">
+          <AlertDescription>
+            Verifying admin privileges...
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
   }
 
   return (
