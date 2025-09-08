@@ -59,36 +59,21 @@ export default function CreatePollPage() {
     }
 
     try {
-      // Create poll
-      const { data: pollData, error: pollError } = await supabase
-        .from('polls')
-        .insert({
+      const response = await fetch('/api/polls', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
           question: question.trim(),
-          user_id: user?.id,
+          options: validOptions.map(option => option.trim())
         })
-        .select()
-        .single()
+      })
 
-      if (pollError) {
-        setError('Failed to create poll')
-        console.error('Poll creation error:', pollError)
-        setLoading(false)
-        return
-      }
+      const data = await response.json()
 
-      // Create poll options
-      const { error: optionsError } = await supabase
-        .from('poll_options')
-        .insert(
-          validOptions.map(option => ({
-            poll_id: pollData.id,
-            text: option.trim(),
-          }))
-        )
-
-      if (optionsError) {
-        setError('Failed to create poll options')
-        console.error('Options creation error:', optionsError)
+      if (!response.ok) {
+        setError(data.error || 'Failed to create poll')
         setLoading(false)
         return
       }

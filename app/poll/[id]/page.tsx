@@ -124,17 +124,20 @@ export default function PollPage() {
     setError('')
 
     try {
-      const { error: voteError } = await supabase
-        .from('votes')
-        .insert({
-          poll_id: pollId,
-          option_id: selectedOption,
-          ip_address: null, // Will be set by database trigger
+      const response = await fetch(`/api/polls/${pollId}/vote`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          optionId: selectedOption
         })
+      })
 
-      if (voteError) {
-        setError('Failed to submit vote')
-        console.error('Vote error:', voteError)
+      const data = await response.json()
+
+      if (!response.ok) {
+        setError(data.error || 'Failed to submit vote')
         return
       }
 
