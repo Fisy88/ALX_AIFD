@@ -6,10 +6,18 @@
   "tailwind": {
     "config": "",
     "css": "app/globals.css",
+<<<<<<< HEAD
     "baseColor": "slate",
     "cssVariables": true,
     "prefix": ""
   },
+=======
+    "baseColor": "gray",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "iconLibrary": "lucide",
+>>>>>>> bb0591a6cc32f9a90996a3f1365b2d94aa5b9c73
   "aliases": {
     "components": "@/components",
     "utils": "@/lib/utils",
@@ -17,5 +25,10 @@
     "lib": "@/lib",
     "hooks": "@/hooks"
   },
+<<<<<<< HEAD
   "iconLibrary": "lucide"
 }
+=======
+  "registries": {}
+}
+>>>>>>> bb0591a6cc32f9a90996a3f1365b2d94aa5b9c73

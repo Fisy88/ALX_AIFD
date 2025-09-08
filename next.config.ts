@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+<<<<<<< HEAD
   async headers() {
     return [
       {
@@ -36,6 +37,8 @@ const nextConfig: NextConfig = {
       }
     ]
   }
+=======
+>>>>>>> bb0591a6cc32f9a90996a3f1365b2d94aa5b9c73
 };
 
 export default nextConfig;
